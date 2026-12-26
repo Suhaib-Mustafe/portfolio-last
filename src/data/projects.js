@@ -1,0 +1,33 @@
+export const projects = [
+  {
+    id: 'habitflow', slug: 'habitflow', title: 'HabitFlow', category: 'Productivity & Habit Management',
+    role: 'Full-Stack Developer', status: 'Published', featured: true, visualType: 'phone',
+    description: 'A full-stack productivity application that helps users build consistent habits, organize daily tasks, set priorities and understand their progress.',
+    problem: 'People often struggle to maintain consistency when their goals, tasks and daily routines are managed across different tools.',
+    solution: 'HabitFlow brings habit tracking, task management, priorities and progress analytics into one organized experience.',
+    features: ['Habit Tracking','Task Management','Priority System','Interactive Calendar','Progress Analytics','AI Coach','Reminders'],
+    technologies: ['React','Vite','JavaScript','Node.js','Express.js','PostgreSQL','Neon'],
+    githubUrl: null, liveUrl: null, screenshots: [],
+  },
+  {
+    id: 'daabaco', slug: 'daabaco', title: 'Daabaco', category: 'Online Printing & Order Management',
+    role: 'Frontend Developer — Shop & Admin Modules', status: 'Published', featured: true, visualType: 'printer',
+    description: 'A web platform connecting customers with printing shops and helping them manage document printing orders online.',
+    problem: 'Customers may need to visit multiple printing shops to find a suitable service, confirm prices and organize document printing.',
+    solution: 'Daabaco provides a digital workflow for finding printing services, uploading documents, selecting printing options and managing orders.',
+    contributions: ['Shop Dashboard','Print Queue Management','Order Management','Completed Orders','Pricing Management','Shop Profile Management','Admin Dashboard','Payment Review','Shop Approval','User Management'],
+    features: ['Shop discovery','Document upload','Printing options','Order management','Payment review'],
+    technologies: ['React','JavaScript','CSS','React Context API'],
+    githubUrl: null, liveUrl: null, screenshots: [],
+  },
+  {
+    id: 'business-ai', slug: 'business-ai-automation', title: 'Business AI Automation',
+    category: 'Artificial Intelligence & Workflow Automation', role: 'AI Automation Developer',
+    status: 'In Development', featured: true, visualType: 'network',
+    description: 'An ongoing project exploring how AI-powered workflows can help businesses reduce repetitive tasks, connect their tools and organize operations.',
+    problem: 'Businesses often spend valuable time transferring information between systems and performing repetitive manual processes.',
+    solution: 'Create connected automation workflows that process incoming information and assist with repetitive business operations.',
+    features: ['Incoming request handling','Data processing','Illustrative AI analysis','Automated action','Visual result state'],
+    technologies: [], githubUrl: null, liveUrl: null, screenshots: [],
+  },
+]

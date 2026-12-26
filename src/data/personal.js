@@ -1,0 +1,15 @@
+export const personal = {
+  brand: 'Suhaib.tech',
+  name: 'Suhaib Mustafe Sh. Ismail',
+  displayName: 'Suhaib Mustafe',
+  title: 'Software Developer & AI Automation',
+  location: 'Hargeisa, Somaliland',
+  journeyStart: '2024',
+  email: 'suhaybmustafe548@gmail.com',
+  github: 'https://github.com/Suhaib-Mustafe',
+  linkedin: 'https://www.linkedin.com/in/suhayb-mustafe-179179385/',
+  phone: '+252 63 7848443',
+  phoneLink: '+252637848443',
+  whatsapp: 'https://wa.me/252637848443',
+  languages: ['Somali', 'English'],
+}

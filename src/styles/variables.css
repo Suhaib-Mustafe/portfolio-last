@@ -1,0 +1,21 @@
+:root {
+  --primary-navy: #082536;
+  --deep-midnight: #03131d;
+  --dark-background: #020d14;
+  --primary-teal: #72e1c1;
+  --accent-gold: #ffcd75;
+  --primary-white: #ffffff;
+  --secondary-text: #b8cbd3;
+  --container-width: 1440px;
+  --nav-height: 92px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --ease-premium: cubic-bezier(.22, 1, .36, 1);
+  --shadow-soft: 0 18px 50px rgba(0, 0, 0, .22);
+  --z-background: 0;
+  --z-content: 10;
+  --z-nav: 50;
+  --z-menu: 80;
+  --z-preloader: 100;
+  --z-cursor: 120;
+}

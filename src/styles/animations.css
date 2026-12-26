@@ -1,0 +1,9 @@
+@keyframes preloaderSweep {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(180%) skewX(-20deg); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { transform: translateY(0); opacity: .65; }
+  50% { transform: translateY(7px); opacity: 1; }
+}
