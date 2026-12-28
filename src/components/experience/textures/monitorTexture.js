@@ -30,9 +30,9 @@ export function createMonitorTexture() {
   ctx.stroke()
   ctx.globalAlpha = 1
   ctx.fillStyle = '#ffcd75'
-  ctx.font = '800 260px Poppins, sans-serif'
+  ctx.font = '700 156px Poppins, sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText('SM', 512, 330)
+  ctx.fillText('SM', 512, 300)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture

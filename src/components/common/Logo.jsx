@@ -1,3 +1,5 @@
+import { monogramPaths } from './monogram'
+
 export default function Logo({ compact = false }) {
   return (
     <a className="brand" href="#top" aria-label="Suhaib.tech home">
@@ -14,9 +16,7 @@ export default function Logo({ compact = false }) {
           </filter>
         </defs>
         <g fill="none" stroke="url(#gold)" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" filter="url(#logoGlow)">
-          <path d="M34 7 8 22v10l26 16 18-11V16" />
-          <path d="M8 22l26 15 18-11 16 10" />
-          <path d="M52 26V8l16 10v32" />
+          {monogramPaths.map(d => <path key={d} d={d} />)}
         </g>
         <path className="logo-sweep" d="M4 44L64 5" stroke="rgba(255,255,255,.9)" strokeWidth="3" />
       </svg>

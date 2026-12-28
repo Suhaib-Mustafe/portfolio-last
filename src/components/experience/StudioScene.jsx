@@ -1,7 +1,10 @@
-import { useMemo } from 'react'
+import { timeline } from '../../utils/hinge'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { RoundedBox } from '@react-three/drei'
+import { digitalActive, digitalPresence, endingStrength, world } from '../../utils/world'
 import CameraRig from './CameraRig'
+import StudioEnvironment from './StudioEnvironment'
 import Desk from './objects/Desk'
 import Monitor from './objects/Monitor'
 import Laptop from './objects/Laptop'
@@ -15,47 +18,107 @@ import Window from './objects/Window'
 import CitySkyline from './objects/CitySkyline'
 import OfficeChair from './objects/OfficeChair'
 
-export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView }) {
+const STUDIO_BG = new THREE.Color('#071923')
+const DIGITAL_BG = new THREE.Color('#03131d')
+const WARM_BG = new THREE.Color('#0d1d24')
+
+export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView, quality = 'MEDIUM' }) {
+  const [DigitalWorld, setDigitalWorld] = useState(null)
+  const display = useRef()
+  const motion = useRef(timeline.chapter)
+  const studio = useRef()
+  const bg = useRef(STUDIO_BG.clone())
+  const warm = useRef()
+  const ending = useRef(0)
   const navy = useMemo(() => new THREE.MeshStandardMaterial({ color: '#102833', roughness: .46, metalness: .12 }), [])
+
+  useEffect(() => {
+    let requested = false
+    let cancelled = false
+    const preloadDigitalWorld = () => {
+      if (requested) return
+      requested = true
+      import('./digital/DigitalWorld')
+        .then(({ default: Scene }) => { if (!cancelled) setDigitalWorld(() => Scene) })
+        .catch((error) => {
+          console.error('Unable to load the digital 3D scene.', error)
+        })
+    }
+    const onScroll = () => {
+      const track = document.querySelector('.world-track')
+      if (track && window.scrollY >= track.offsetTop - window.innerHeight * 0.75) {
+        preloadDigitalWorld()
+      }
+    }
+    const onChapter = (event) => {
+      if (event.detail !== 'entry' || window.scrollY >= (document.querySelector('.world-track')?.offsetTop || 0) - window.innerHeight * 0.75) {
+        preloadDigitalWorld()
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('world-chapter', onChapter)
+    onScroll()
+    return () => {
+      cancelled = true
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('world-chapter', onChapter)
+    }
+  }, [])
+
+  useFrame(({ scene }, delta) => {
+    // One persistent WebGL scene: studio and digital sets trade places behind
+    // the portal veil; nothing is destroyed or recreated during the journey.
+    const presence = world.reduced ? 0 : digitalPresence()
+    if (studio.current) studio.current.visible = !digitalActive()
+    const warmTarget = endingStrength()
+    ending.current = world.reduced ? warmTarget : THREE.MathUtils.damp(ending.current, warmTarget, 3, delta)
+    if (warm.current) warm.current.intensity = 1.5 + ending.current * 13
+    const target = bg.current.copy(STUDIO_BG).lerp(DIGITAL_BG, presence)
+    target.lerp(WARM_BG, ending.current * 0.55 * (1 - presence))
+    scene.background = target
+    if (scene.fog) {
+      scene.fog.color.copy(target)
+      scene.fog.near = 18 + presence * 4
+      scene.fog.far = 46 - presence * 6
+    }
+  }, -4)
 
   return (
     <>
-      <color attach="background" args={['#071923']} />
-      <fog attach="fog" args={['#071923', 15, 30]} />
-      <ambientLight intensity={1.18} color="#bddae0" />
-      <hemisphereLight intensity={.92} color="#b5dee4" groundColor="#091016" />
-      <directionalLight position={[-5, 9, 6]} intensity={1.7} color="#91cbd4" castShadow={!mobile} shadow-mapSize={[mobile ? 512 : 2048, mobile ? 512 : 2048]} shadow-bias={-.00008} />
-      <DeskLamp lampOn={lampOn} setLampOn={setLampOn} />
-      <pointLight position={[4.15, 3.5, -1]} intensity={lampOn ? 28 : 5} distance={8} decay={2} color="#ffd18a" />
-      <pointLight position={[1.15, 3.2, .1]} intensity={10} distance={6} decay={2} color="#72e1c1" />
+      <fog attach="fog" args={['#071923', 18, 46]} />
+      <group ref={studio} name="StudioSet">
+        <color attach="background" args={['#071923']} />
+        <ambientLight intensity={1.18} color="#bddae0" />
+        <hemisphereLight intensity={.92} color="#b5dee4" groundColor="#091016" />
+        <directionalLight position={[-5, 9, 6]} intensity={1.7} color="#91cbd4" castShadow={!mobile} shadow-mapSize={[mobile ? 512 : 1024, mobile ? 512 : 1024]} shadow-bias={-.00008} />
+        <DeskLamp lampOn={lampOn} setLampOn={setLampOn} />
+        <pointLight position={[4.28, 3.2, -1]} intensity={lampOn ? 19 : 1} distance={8} decay={2} color="#ffd18a" />
+        <pointLight position={[1.15, 3.2, .1]} intensity={5} distance={6} decay={2} color="#72e1c1" />
+        <pointLight ref={warm} position={[0.6, 4.6, 5.2]} intensity={1.5} distance={18} decay={2} color="#ffd18a" />
 
-      <Window mobile={mobile} />
-      <CitySkyline />
+        <Window mobile={mobile} />
+        <CitySkyline />
 
-      <Desk />
-      <Monitor onCameraView={onCameraView} />
-      <Laptop onCameraView={onCameraView} />
-      <Keyboard />
-      <Mouse />
-      <CoffeeMug />
-      <Plant />
-      <Smartphone onCameraView={onCameraView} />
-      <OfficeChair />
+        <Desk />
+        <Monitor onCameraView={onCameraView} />
+        <Laptop display={display} motion={motion} onCameraView={onCameraView} />
+        <Keyboard />
+        <Mouse />
+        <CoffeeMug />
+        <Plant />
+        <Smartphone onCameraView={onCameraView} />
+        <OfficeChair />
 
-      <mesh position={[0, -.03, 0]} receiveShadow>
-        <planeGeometry args={[30, 30]} />
-        <primitive object={navy} attach="material" />
-      </mesh>
-      <RoundedBox args={[11.5, 3.4, .14]} position={[0, 4.1, -5.2]} radius={.03} smoothness={3}>
-        <meshStandardMaterial color="#03131d" roughness={.72} />
-      </RoundedBox>
-      {[-4.8, -3.9, 3.9, 4.8].map((x) => (
-        <RoundedBox key={x} args={[.025, 3.2, .025]} radius={.01} position={[x, 4.05, -5.11]}>
-          <meshStandardMaterial color="#18333d" metalness={.22} roughness={.38} />
-        </RoundedBox>
-      ))}
+        <mesh rotation={[-Math.PI/2,0,0]} position={[0, -.03, 0]} receiveShadow>
+          <planeGeometry args={[30, 30]} />
+          <primitive object={navy} attach="material" />
+        </mesh>
+      </group>
 
-      <CameraRig mobile={mobile} />
+      {DigitalWorld && <DigitalWorld quality={quality} />}
+
+      <StudioEnvironment />
+      <CameraRig display={display} motion={motion} />
     </>
   )
 }

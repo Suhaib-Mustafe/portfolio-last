@@ -1,5 +1,5 @@
 export const cameraPositions = {
-  STUDIO_HOME: { position: [8.6, 4.8, 10.8], target: [1.2, 2.25, -1.1] },
+  STUDIO_HOME: { position: [2.1, 6.35, 10.1], target: [0, 2.55, 0] },
   ABOUT: { position: [4.8, 3.7, 7.2], target: [-3.8, 3.2, -4.8] },
   SKILLS: { position: [3.8, 3.2, 5.2], target: [-2.1, 2.15, .2] },
   PROJECTS: { position: [5.2, 3.8, 7.4], target: [1.0, 3.15, -.15] },
