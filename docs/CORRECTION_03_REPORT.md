@@ -1,0 +1,9 @@
+# Correction 03 · Entering the display
+
+**VERIFIED** in Chrome at 1440 × 900 and 390 × 844. A dedicated entry track begins where the 300svh opening travel ends. Capture names use d or m followed by local percent. The negative offsets are the studio and midpoint prerequisites. Reverse captures trace the path back to the desk. See [desktop entry](screenshots/correction-03/d75.png), [mobile crossing](screenshots/correction-03/m85.png) and [About](screenshots/correction-03/d100.png).
+
+The baseline kept the desk visible behind the incoming camera at 85%, enlarged the digital logo twice and drew both titles at once. The two scene groups now switch on the same predicate as CameraRig. At the boundary the camera adopts the corresponding pose without interpolating through unrelated coordinates. Both planes reuse the laptop wallpaper, monogram and developer texture. The display-facing normal, quaternion and scale come from the actual DisplaySurface transform. Width and height are 2.78 × 1.616 local units. The larger axis distance fits the display and the smaller covers the viewport. A single renderer draws the active set. No recursive target or screenshot is used.
+
+The name and title fade before the chapter label appears. Portrait limits the label width. The opening becomes inert after leaving it. Entry and reversal are native scroll driven. Inspected 0, 20, 40, 60, 75, 85 and 100 percent on both layouts. Retested the identity overlay at 20% after removing the inactive travel gap. The [browser recording](screenshots/correction-03/entry.webm) uses fixed scroll increments with 16 fps playback. Device testing used emulation. Frame cadence is not a benchmark. The Intel shader precision warning remains.
+
+Changes cover App, CameraRig, StudioScene, Laptop, DigitalWorld, WorldExperience, world.css, world.js and its projection test.
