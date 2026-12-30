@@ -1,38 +1,15 @@
-import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import Navbar from '../layout/Navbar'
 import HeroBackground from './HeroBackground'
 import ScrollIndicator from './ScrollIndicator'
 
-export default function Hero({ ready }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    if (!ready) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
-    const fade = ref.current.querySelector('.navbar')?.animate(
-      [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }
-    )
-    return () => fade?.cancel()
-  }, [ready])
-
-  useEffect(() => {
-    const escape = (event) => {
-      if (event.key === 'Escape') {
-        window.dispatchEvent(new CustomEvent('studio-camera', { detail: 'STUDIO_HOME' }))
-      }
-    }
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [])
-
+export default function Hero() {
   return (
-    <main className="hero-section" id="top" ref={ref}>
+    <main className="hero-section" data-ready="true" id="top">
       <Navbar />
       <div className="opening-stage">
         <HeroBackground />
-        <a className="skip-experience" href="#about">Skip Experience</a>
+        <a className="skip-experience" href="#about">Skip to About</a>
         <div className="hero-content">
           <p className="hero-eyebrow">Suhaib.tech · The Midnight Studio</p>
           <h1 className="hero-title">

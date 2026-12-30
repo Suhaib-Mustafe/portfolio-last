@@ -1,4 +1,4 @@
-import background from '../../assets/midnight-studio.webp'
+import background from '../../assets/studio-night.webp'
 
 export default function HeroBackground() {
   return (
