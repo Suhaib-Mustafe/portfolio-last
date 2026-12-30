@@ -1,3 +1,4 @@
+import { identityMaps } from '../textures/identity'
 import { glaze } from '../textures/finish'
 import { useState } from 'react'
 import { Html } from '@react-three/drei'
@@ -29,6 +30,10 @@ export default function CoffeeMug() {
       <mesh position={[.35, -.02, 0]} rotation={[0, 0, -Math.PI / 2]}>
         <torusGeometry args={[.28, .07, 10, 24, Math.PI]} />
         <meshPhysicalMaterial {...glaze} color="#101416" roughness={.18} clearcoat={.55} />
+      </mesh>
+      <mesh position={[0,-.02,0]} rotation={[0,-.74,0]}>
+        <cylinderGeometry args={[.398,.372,.228,24,1,true,0,.88]} />
+        <meshBasicMaterial map={identityMaps().mark} alphaTest={.4} toneMapped={false} />
       </mesh>
       {hovered && <Html position={[0, 1, 0]} center><span className="scene-tooltip">Take a break</span></Html>}
     </group>

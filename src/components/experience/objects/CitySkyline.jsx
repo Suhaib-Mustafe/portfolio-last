@@ -12,11 +12,13 @@ function neighborhood() {
   for (let row=0; row<10; row++) {
     const z = -7 - row * 1.15
     const elevation = x => 2.45 + row * .32 + .56*Math.sin(x*.48 + row*.55) + .21*Math.sin(x*1.35 + row)
-    const shape = new THREE.Shape()
-    shape.moveTo(-26,-2)
-    for (let x=-26;x<=26;x+=.125) shape.lineTo(x,elevation(x))
-    shape.lineTo(26,-2)
-    hills.push({shape,z})
+    // Join adjacent samples directly, avoiding polygon triangulation at startup.
+    const positions = []
+    for (let x=-26;x<26;x+=.125) {
+      const next=x+.125, y=elevation(x), top=elevation(next)
+      positions.push(x,-2,0, next,-2,0, x,y,0, x,y,0, next,-2,0, next,top,0)
+    }
+    hills.push({vertices:new Float32Array(positions),z})
     for (let x=-25;x<25;x+=.46) {
       const y=elevation(x), h=.13+random()*.46
       if(random()<.18) continue
@@ -45,8 +47,8 @@ export default function CitySkyline() {
   },[blocks])
   return (
     <group>
-      {hills.map(({shape,z},i)=><mesh key={z} position={[0,0,z]}>
-        <shapeGeometry args={[shape]} />
+      {hills.map(({vertices,z},i)=><mesh key={z} position={[0,0,z]}>
+        <bufferGeometry><bufferAttribute attach="attributes-position" args={[vertices,3]} /></bufferGeometry>
         <meshBasicMaterial color={new THREE.Color('#081222').lerp(new THREE.Color('#344868'),i/11)} toneMapped={false}/>
       </mesh>)}
       <instancedMesh ref={houses} args={[undefined,undefined,blocks.length]}>

@@ -7,7 +7,7 @@ import { ui } from '../../../utils/uiState'
 import { technologyPillTexture, categoryLabelTexture } from './textures'
 import { identityMaps } from '../textures/identity'
 
-const CORE = [0.55, 3.16, -2.45]
+const CORE = [-2.4, 4.3, 0.55]
 const RX = 2.72
 const RY = 1.92
 
@@ -45,7 +45,7 @@ export default function TechnologyUniverse() {
     if (!active) return
     const local = localOf('skills')
     const enter = phase(local, 0, 0.14)
-    root.current.scale.setScalar(0.84 + 0.16 * enter)
+    root.current.scale.setScalar(0.61 + 0.11 * enter)
     const t = state.clock.elapsedTime
     const selected = Math.max(0, Math.min(categories.length - 1, ui.skillIndex))
 
@@ -118,8 +118,6 @@ export default function TechnologyUniverse() {
 
   return (
     <group ref={root} name="TechnologyUniverse" position={CORE} visible={false}>
-      <pointLight position={[1.8, 1.1, 2.2]} color="#72e1c1" intensity={11} distance={8} decay={2} />
-      <pointLight position={[-1.9, 0.9, 1.6]} color="#ffcd75" intensity={5} distance={6} decay={2} />
 
       <group ref={core} name="UniverseCore">
         <mesh ref={wire}>

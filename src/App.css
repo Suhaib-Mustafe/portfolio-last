@@ -1,5 +1,5 @@
 .hero-section { position:relative;z-index:50;min-height:100svh;height:100svh;isolation:isolate;overflow:hidden;background:transparent; }
-.experience-layer { position:fixed;z-index:1;inset:0;height:100svh;pointer-events:none; }
+.experience-layer { position:fixed;z-index:1;inset:0 auto 0 0;width:100vw;height:100svh;pointer-events:none; }
 .experience-layer .studio-canvas { position:absolute;inset:0;z-index:1;pointer-events:auto; }
 .scene-controls.persistent-controls { position:fixed;z-index:4;right:22px;bottom:20px;pointer-events:auto; }
 .experience-layer .studio-canvas canvas { width:100%!important;height:100%!important }
@@ -7,7 +7,7 @@
 .hero-fallback-image { width:100%;height:100%;object-fit:cover;object-position:62% center;transform:scale(1.025);filter:brightness(.58) saturate(.82) contrast(1.08);transition:transform .12s ease-out;opacity:0; }
 .studio-canvas { position:absolute;inset:0;z-index:1; }
 .studio-canvas canvas { display:block;width:100%!important;height:100%!important;touch-action:pan-y; }
-.scene-fallback { position:absolute;inset:0;background:url('/src/assets/midnight-studio.jpg') 62% center/cover no-repeat;filter:brightness(.58) saturate(.82) contrast(1.08); }
+.scene-fallback { position:absolute;inset:0;background-color:#03131d;background-position:62% center;background-size:cover;background-repeat:no-repeat;filter:brightness(.58) saturate(.82) contrast(1.08); }
 .scene-tooltip { display:block;padding:7px 10px;border:1px solid rgba(114,225,193,.55);border-radius:7px;background:rgba(2,13,20,.92);color:#fff;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.28); }
 .scene-controls { position:absolute;z-index:var(--z-content);right:22px;bottom:20px;display:flex;gap:7px; }
 .scene-controls button { min-height:36px;padding:8px 11px;border:1px solid rgba(184,203,211,.24);border-radius:8px;background:rgba(2,13,20,.72);color:#eaf7f5;font-size:11px;cursor:pointer;backdrop-filter:blur(8px); }
@@ -274,3 +274,5 @@ body:has(.experience-layer > .scene-fallback) .opening-stage :is(.scroll-indicat
  .hero-section .brand-mark{height:28px}
 }
 .opening-stage .secondary-cta {text-shadow:0 1px 5px #03131d}
+
+.studio-preview { position:absolute; inset:0; z-index:2; pointer-events:none }

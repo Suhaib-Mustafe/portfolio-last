@@ -2,9 +2,9 @@
 
 ## Missing
 
-- Professional portrait: currently represented by an SM monogram placeholder.
+- Professional portrait: `public/images/suhaib-mustafe-portrait.webp`; until supplied the studio frame uses polished SM artwork.
 - CV: `public/documents/Suhaib-Mustafe-CV.pdf`
-- Published certificates and verification URLs
+- Published certificates and verification URLs: reserve `public/certificates/` for approved files and verified links; the current studio wall uses factual education milestones instead.
 - Verified public HabitFlow repository URL
 - Verified public Daabaco repository URL
 - Verified live demo URLs
@@ -12,7 +12,7 @@
 
 ## Temporary
 
-- `src/assets/midnight-studio.jpg` is a static fallback image.
+- `src/assets/midnight-studio.webp` is the shipped static fallback (1600 × 1088, 176,742 bytes); the existing JPEG remains in the source tree but is no longer bundled.
 - The 3D studio is procedurally generated.
 
 ## Verified local assets

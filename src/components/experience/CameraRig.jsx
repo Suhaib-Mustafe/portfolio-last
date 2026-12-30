@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { Vector3, Quaternion, Matrix4, MathUtils } from 'three'
 import { cameraPositions } from '../../config/cameraPositions'
 import { phase, timeline } from '../../utils/hinge'
-import { screenDistances, world, CHAPTERS, digitalActive, localOf, contactStrength } from '../../utils/world'
+import { screenDistances, world, CHAPTERS, RETURN, digitalActive, localOf, contactStrength } from '../../utils/world'
 import { ui } from '../../utils/uiState'
 
 const clamp01 = (v) => MathUtils.clamp(v, 0, 1)
@@ -23,12 +23,13 @@ export default function CameraRig({ display }) {
     displayQuat: new Quaternion(), scale: new Vector3(), mat: new Matrix4(),
   }), [])
   // Scalar rig state lives in a ref so render-side memo data stays untouched.
-  const S = useRef({ distances: {}, first: true, baseFov: 34, prevFov: 0 }).current
+  const S = useRef({ distances: {}, first: true, baseFov: 34 }).current
 
   useEffect(() => {
     const move = (event) => {
-      ui.pointerX = (event.clientX / Math.max(1, window.innerWidth) - .5) * 2
-      ui.pointerY = (event.clientY / Math.max(1, window.innerHeight) - .5) * 2
+      const root = document.documentElement
+      ui.pointerX = (event.clientX / Math.max(1, root.clientWidth) - .5) * 2
+      ui.pointerY = (event.clientY / Math.max(1, root.clientHeight) - .5) * 2
     }
     const leave = () => { ui.pointerX = 0; ui.pointerY = 0 }
     window.addEventListener('pointermove', move, { passive: true })
@@ -65,48 +66,52 @@ export default function CameraRig({ display }) {
     switch (id) {
       case 'about':
       case 'entry':
-        return setVectorLook(out, 0, 3.45, narrow ? 13.4 : 12.2, 0, 3.2, -6)
+        return setVectorLook(out, -4.8, 2.4, narrow ? 6.8 : 2.9, -4.65, 1.9, -1.39)
       case 'skills': {
         const sx = (ui.skillIndex - 2) * 0.22
         return setVectorLook(
           out,
-          0.55 + sx * 0.55, 3.4, (narrow ? 10.2 : 9.0) - Math.abs(sx) * 0.12,
-          0.55 + sx * 1.25, 3.14, -2.5,
+          -2.4 + sx * 0.35, 4.45, (narrow ? 17 : 8.5) - Math.abs(sx) * 0.12,
+          -2.4 + sx * 0.7, 4.3, 0.55,
         )
       }
       case 'services':
-        return setVectorLook(out, -0.5, 3.8, narrow ? 12.4 : 11.3, 0.2, 3.2, -5.5)
+        return setVectorLook(out, 1.15, 4.05, narrow ? 11.5 : 4.8, 1.15, 3.55, -1.08)
       case 'projects': {
-        const index = projectIndex ?? world.project
-        if (index === 1) return setVectorLook(out, 0.12, 3.32, narrow ? 9.4 : 8.15, 0.92, 3.08, -2.55)
-        if (index === 2) return setVectorLook(out, 0.18, 3.3, narrow ? 9.8 : 8.5, 0.95, 3.18, -2.55)
-        return setVectorLook(out, 0.05, 3.2, narrow ? 9.1 : 7.9, 0.85, 3.18, -2.55)
+        const setProject = (index, target) => {
+          if (index === 1) return setVectorLook(target, 2.15, 3.9, narrow ? 15.7 : 9.9, narrow ? 2.02 : 0.45, 3.46, 1.05)
+          if (index === 2) return setVectorLook(target, 2.2, 3.65, narrow ? 14.5 : 8.8, narrow ? 2.02 : 0.45, 3.46, 1.05)
+          return setVectorLook(target, 2.05, 3.55, narrow ? 15 : 9.1, narrow ? 2.02 : 0.45, 3.46, 1.05)
+        }
+        if (Number.isInteger(projectIndex)) return setProject(projectIndex, out)
+        const index = world.project
+        setProject(index, P.chapter)
+        if (index > 0 && world.projectLocal < 0.14) {
+          setProject(index - 1, P.prev)
+          return mix(out, P.prev, P.chapter, phase(world.projectLocal, 0, 0.14))
+        }
+        if (index < 2 && world.projectLocal > 0.86) {
+          setProject(index + 1, P.prev)
+          return mix(out, P.chapter, P.prev, phase(world.projectLocal, 0.86, 1))
+        }
+        return mix(out, P.chapter, P.chapter, 0)
       }
-      case 'journey':
+      case 'journey': {
+        const focus = Math.min(1, Math.max(0, local))
         return setVectorLook(
           out,
-          0.45, 3.55 - 0.1 * local, (narrow ? 11.6 : 10.4) - 2.2 * local,
-          1.35, 3.25 - 0.05 * local, -3.4 - 1.2 * local,
+          MathUtils.lerp(4.8, 5.8, focus), 4.4 - focus * 0.2, narrow ? 8.6 : 1.5,
+          MathUtils.lerp(4.8, 6.2, focus), 4.7 - focus * 0.3, -4.78,
         )
+      }
       case 'credentials':
-        return setVectorLook(out, 0, 3.5, narrow ? 13 : 11.6, 0, 3.2, -5.5)
+        return setVectorLook(out, 4.8, 4.4, narrow ? 11.2 : 1.5, 4.8, 4.7, -4.78)
       default:
         return setVectorLook(out, 0, 3.45, narrow ? 13.4 : 12.2, 0, 3.2, -6)
     }
   }
 
-  const portalPose = (out, camera) => {
-    const half = Math.tan(MathUtils.degToRad(camera.fov / 2))
-    const tanH = half * camera.aspect
-    const vDist = 9.3 / (2 * half)
-    const hDist = 16 / (2 * tanH)
-    const cover = Math.min(vDist, hDist)
-    P.eye.set(0, 3.2, -6 + cover * 0.92)
-    P.aim.set(0, 3.2, -6)
-    return setLook(out, P.eye, P.aim)
-  }
-
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera }) => {
     if (!display.current) return
     const reduced = timeline.reduced || world.reduced
     const aspect = camera.aspect
@@ -114,7 +119,6 @@ export default function CameraRig({ display }) {
 
     if (S.first) {
       S.baseFov = camera.fov
-      S.prevFov = camera.fov
     }
 
     // Real display mesh geometry (world position, orientation and scale).
@@ -192,15 +196,21 @@ export default function CameraRig({ display }) {
       out.quat.copy(P.a.quat)
     } else if (digital) {
       if (active === 'entry') {
-        portalPose(P.portal, camera)
-        digitalChapterPose('about', 0, P.chapter, 0, aspect)
-        mix(out, P.portal, P.chapter, phase(localOf('entry'), 0.86, 1))
+        const entry = localOf('entry')
+        if (entry < 0.86) {
+          entryPose(entry, out)
+        } else {
+          entryPose(0.86, P.portal)
+          digitalChapterPose('about', 0, P.chapter, 0, aspect)
+          mix(out, P.portal, P.chapter, phase(entry, 0.86, 1))
+        }
       } else if (active === 'return') {
         const index = CHAPTERS.findIndex((chapter) => chapter.id === 'return')
         const prevId = CHAPTERS[Math.max(0, index - 1)]?.id || 'journey'
         digitalChapterPose(prevId, 1, P.prev, prevId === 'projects' ? 2 : undefined, aspect)
-        portalPose(P.portal, camera)
-        mix(out, P.prev, P.portal, phase(localOf('return'), 0, 0.12))
+        P.e.pos.copy(P.center).addScaledVector(P.normal, dE)
+        P.e.quat.copy(P.displayQuat)
+        mix(out, P.prev, P.e, phase(localOf('return'), 0, RETURN.swap))
       } else {
         const index = CHAPTERS.findIndex((chapter) => chapter.id === active)
         const prevId = CHAPTERS[Math.max(0, index - 1)]?.id || 'entry'
@@ -276,26 +286,13 @@ export default function CameraRig({ display }) {
       out.pos.addScaledVector(P.tmp, -ui.pointerY * strength * 0.6)
     }
 
-    // The two sets occupy different world coordinates. Switch between
-    // matched projections atomically instead of flying through the studio.
-    const crossed = S.digital !== digital
-    S.digital = digital
-    if (S.first || reduced || crossed) {
-      camera.position.copy(out.pos)
-      camera.quaternion.copy(out.quat)
+    camera.position.copy(out.pos)
+    camera.quaternion.copy(out.quat)
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
       camera.fov = targetFov
       camera.updateProjectionMatrix()
-      S.first = false
-    } else {
-      const follow = 1 - Math.exp(-delta * 15)
-      camera.position.lerp(out.pos, follow)
-      camera.quaternion.slerp(out.quat, follow)
-      if (Math.abs(targetFov - S.prevFov) > 0.01 || Math.abs(camera.fov - targetFov) > 0.02) {
-        camera.fov = MathUtils.damp(camera.fov, targetFov, 7, delta)
-        camera.updateProjectionMatrix()
-        S.prevFov = targetFov
-      }
     }
+    S.first = false
   }, -1)
 
   return null

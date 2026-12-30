@@ -743,9 +743,8 @@
   padding: 20px 22px 18px 50px;
   border: 1px solid rgba(255, 205, 117, .13);
   border-radius: 14px;
-  background: linear-gradient(165deg, rgba(4, 22, 31, .86), rgba(3, 19, 29, .74));
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: linear-gradient(165deg, #04161f, #03131d);
+
   box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
 }
 .timeline-rail, .timeline-rail-fill {
@@ -1194,3 +1193,10 @@
 .hero-section:has(+ .world-track:not(.is-static)){z-index:5}
 .world-stage .world-panel.is-active .rv {transition-duration:.35s;transition-delay:0s}
 
+
+/* Let horizontal skill tabs scroll inside the grid, including static mode. */
+.skills-copy, .skills-layout-cine > *, .contact-cine > * { min-width: 0; }
+@media(max-width:900px) {
+  .world-stage.is-static .contact-cine { grid-template-columns: minmax(0, 1fr); }
+  .world-stage.is-static .world-panel > * { max-width:100%; min-width:0; }
+}

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
 import { ArrowUpRight } from 'lucide-react'
 import Navbar from '../layout/Navbar'
 import HeroBackground from './HeroBackground'
@@ -12,10 +11,10 @@ export default function Hero({ ready }) {
     if (!ready) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
-    const ctx = gsap.context(() => {
-      gsap.from('.navbar', { opacity:0, duration:.45 })
-    }, ref)
-    return () => ctx.revert()
+    const fade = ref.current.querySelector('.navbar')?.animate(
+      [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }
+    )
+    return () => fade?.cancel()
   }, [ready])
 
   useEffect(() => {
@@ -35,7 +34,7 @@ export default function Hero({ ready }) {
         <HeroBackground />
         <a className="skip-experience" href="#about">Skip Experience</a>
         <div className="hero-content">
-          <p className="hero-eyebrow">The Midnight Studio</p>
+          <p className="hero-eyebrow">Suhaib.tech · The Midnight Studio</p>
           <h1 className="hero-title">
             <span className="title-mask"><span className="title-line title-line-first">Suhaib</span></span>
             <span className="title-mask title-mask-second"><span className="title-line title-line-second">Mustafe<span className="title-period">.</span></span></span>

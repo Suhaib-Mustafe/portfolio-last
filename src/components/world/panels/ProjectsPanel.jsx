@@ -103,9 +103,12 @@ function PrintDemo() {
       setState({ active: false, done: false, step: -1 })
     }
     window.addEventListener('experience-reset', reset)
+    window.addEventListener('project-exit', reset)
     return () => {
       timers.current.forEach(clearTimeout)
+      cancelPrintDemo()
       window.removeEventListener('experience-reset', reset)
+      window.removeEventListener('project-exit', reset)
     }
   }, [])
 
@@ -169,9 +172,12 @@ function WorkflowDemo() {
       setState({ active: false, done: false, step: -1 })
     }
     window.addEventListener('experience-reset', reset)
+    window.addEventListener('project-exit', reset)
     return () => {
       timers.current.forEach(clearTimeout)
+      cancelWorkflowDemo()
       window.removeEventListener('experience-reset', reset)
+      window.removeEventListener('project-exit', reset)
     }
   }, [])
 
@@ -232,6 +238,7 @@ export default function ProjectsPanel({ visible, projectIndex, staticMode }) {
   // so Prev/Next keeps its own local index.
   const [localIndex, setLocalIndex] = useState(projectIndex)
   const [modal, setModal] = useState(null)
+  const wasVisible = useRef(false)
   const index = staticMode ? localIndex : projectIndex
 
   useEffect(() => {
@@ -239,6 +246,11 @@ export default function ProjectsPanel({ visible, projectIndex, staticMode }) {
     window.addEventListener('experience-reset', reset)
     return () => window.removeEventListener('experience-reset', reset)
   }, [])
+
+  useEffect(() => {
+    if (wasVisible.current && !visible) window.dispatchEvent(new CustomEvent('project-exit'))
+    wasVisible.current = visible
+  }, [visible])
 
   useEffect(() => {
     ui.modalOpen = Boolean(modal)

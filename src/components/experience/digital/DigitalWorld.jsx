@@ -43,8 +43,10 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
   const [chapter, setChapter] = useState(world.active)
   const root = useRef()
   const intro = useRef()
+  const introRole = useRef()
   const introSub = useRef()
   const mark = useRef()
+  const backdrop = useRef()
   const grid = useRef()
   const points = useRef()
   const maps = useMemo(() => identityMaps(), [])
@@ -58,6 +60,11 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
   const gridMat = useRef()
 
   useEffect(() => {
+    const warmNextChapter = () => {
+      if (world.active === 'about' && localOf('about') >= 0.4) loadTechnologyUniverse()
+      if (world.active === 'services' && localOf('services') >= 0.45) loadProjectStage()
+      if (world.active === 'projects' && localOf('projects') >= 0.75) loadJourneyPath()
+    }
     const onChapter = (event) => {
       setChapter(event.detail)
       if (event.detail === 'about') loadTechnologyUniverse()
@@ -65,7 +72,12 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
       if (event.detail === 'projects') loadJourneyPath()
     }
     window.addEventListener('world-chapter', onChapter)
-    return () => window.removeEventListener('world-chapter', onChapter)
+    window.addEventListener('cinematic-progress', warmNextChapter)
+    warmNextChapter()
+    return () => {
+      window.removeEventListener('world-chapter', onChapter)
+      window.removeEventListener('cinematic-progress', warmNextChapter)
+    }
   }, [])
 
   useFrame((state) => {
@@ -88,7 +100,9 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
       intro.current.material.opacity = introIn
       intro.current.scale.setScalar(Math.min(1,aspect/1.35))
     }
-    if (introSub.current) introSub.current.material.opacity = 0
+    if (introRole.current) introRole.current.material.opacity = introIn
+    if (introSub.current) introSub.current.material.opacity = introIn
+    if (backdrop.current) backdrop.current.material.opacity = 0.12 + presence * 0.24
     if (mark.current) {
       mark.current.material.opacity = introIn
       mark.current.scale.setScalar(Math.min(1,aspect*1.2))
@@ -110,15 +124,11 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
 
   return (
     <group ref={root} name="DigitalWorld" visible={false}>
-      <ambientLight intensity={0.9} color="#b7dfe6" />
-      <hemisphereLight intensity={0.65} color="#9fd7e0" groundColor="#04111a" />
-      <directionalLight position={[-4, 8, 6]} intensity={1.15} color="#c6e8ee" />
-      <pointLight position={[0, 4.2, 2.6]} intensity={7} distance={16} decay={2} color="#72e1c1" />
 
       {/* Shared wallpaper backdrop — identical texture to the laptop display. */}
-      <mesh position={[0, 3.2, -6]} name="WorldBackdrop">
+      <mesh ref={backdrop} position={[0, 3.2, -6]} name="WorldBackdrop">
         <planeGeometry args={[16, 9.3]} />
-        <meshBasicMaterial map={maps.background} toneMapped={false} />
+        <meshBasicMaterial map={maps.background} transparent opacity={0.12} depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh position={[0, 3.2, -5.96]} name="WorldBackdropGlow">
         <planeGeometry args={[16, 9.3]} />
@@ -134,8 +144,12 @@ export default function DigitalWorld({ quality = 'MEDIUM' }) {
         <planeGeometry args={[14.85, 1.65]} />
         <meshBasicMaterial map={maps.intro} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh ref={introSub} position={[0, 2.92, -5.86]} name="WorldIntroSub">
-        <planeGeometry args={[3.8, 0.42]} />
+      <mesh ref={introRole} position={[0, 2.1, -5.985]} name="WorldIntroRole">
+        <planeGeometry args={[12.8, 0.86]} />
+        <meshBasicMaterial map={maps.title} transparent opacity={0} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={introSub} position={[0, 1.55, -5.985]} name="WorldIntroSub">
+        <planeGeometry args={[8.4, 0.58]} />
         <meshBasicMaterial map={maps.introSub} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
 

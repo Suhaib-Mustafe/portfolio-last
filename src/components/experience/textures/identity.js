@@ -60,8 +60,8 @@ export function identityMaps() {
     background,
     name: label('Suhaib Mustafe', 116, 700, 'white'),
     title: label('Software Developer & AI Automation', 60, 500, '#72E1C1'),
-    intro: label('THE DEVELOPER', 84, 700, '#FFCD75', 10),
-    introSub: label('SCROLL TO CONTINUE', 34, 500, '#72E1C1', 6),
+    intro: label('SUHAIB.TECH', 84, 700, '#FFCD75', 10),
+    introSub: label('SCROLL TO EXPLORE MY WORLD', 34, 500, '#72E1C1', 6),
   }
   return cached
 }

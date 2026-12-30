@@ -32,15 +32,15 @@ export default function AboutPanel({ visible }) {
             <div><dt>Building since</dt><dd>{personal.journeyStart}</dd></div>
           </dl>
         </div>
-        <aside className="portrait-panel rv" aria-label="Portrait placeholder for Suhaib Mustafe">
+        <aside className="portrait-panel rv" aria-label="Suhaib Mustafe">
           <div className="portrait-frame">
             <span className="portrait-rim" aria-hidden="true" />
-            <div className="portrait-placeholder" role="img" aria-label="SM monogram portrait placeholder">
+            <div className="portrait-placeholder" role="img" aria-label="Suhaib Mustafe monogram">
               <span>SM</span>
             </div>
             <div className="portrait-caption">
               <span>{personal.location}</span>
-              <small>SM monogram placeholder</small>
+              <small>Suhaib Mustafe</small>
             </div>
           </div>
         </aside>

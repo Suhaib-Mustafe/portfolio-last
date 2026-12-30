@@ -1,3 +1,4 @@
+import { identityMaps } from '../textures/identity'
 import RoundedBox from './RoundedBox'
 import { useTexture } from '@react-three/drei'
 import { useMemo, useEffect } from 'react'
@@ -60,10 +61,10 @@ export default function Desk() {
           <meshStandardMaterial color={color} {...plaster}/>
           <mesh position={[0,0,.36]}><boxGeometry args={[1,.085,.003]}/><meshStandardMaterial color="#c0ad8e"/></mesh>
         </RoundedBox>)}
-      <group position={[-3,1.82,-1.39]} rotation={[-.13,.14,0]}>
+      <group position={[-4.65,1.82,-1.39]} rotation={[-.13,.14,0]}>
         <mesh><boxGeometry args={[.53,.96,.06]}/><meshStandardMaterial color="#ad8955" metalness={.6}/></mesh>
         <mesh position={[0,0,.032]}><planeGeometry args={[.46,.89]}/><meshBasicMaterial color="#204154"/></mesh>
-        <mesh position={[0,.18,.034]}><circleGeometry args={[.135,24]}/><meshBasicMaterial color="#ffc785"/></mesh>
+        <mesh position={[0,0,.034]}><planeGeometry args={[.37,.28]}/><meshBasicMaterial map={identityMaps().mark} alphaTest={.4} toneMapped={false}/></mesh>
       </group>
       <RoundedBox args={[9.8, .38, 3.6]} radius={.12} smoothness={5} position={[.5, 1.15, .2]} castShadow receiveShadow>
         <meshPhysicalMaterial map={walnut} normalMap={normal} normalScale={[.48,.48]} roughnessMap={arm} aoMap={arm} roughness={.74} color="#dbbbab" metalness={.03} clearcoat={.34} clearcoatRoughness={.28} />

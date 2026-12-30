@@ -1,8 +1,60 @@
-import { Suspense, useEffect, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { ui } from '../../utils/uiState'
 import StudioScene from './StudioScene'
 import SceneFallback from './SceneFallback'
+
+function ActivityFrameLoop() {
+  const invalidate = useThree((state) => state.invalidate)
+  const frame = useRef(0)
+  const lastActivity = useRef(0)
+
+  useEffect(() => {
+    const step = () => {
+      frame.current = 0
+      invalidate()
+      const demoActive = ui.print.active || ui.workflow.active
+      if (performance.now() - lastActivity.current < 650 || demoActive) {
+        frame.current = requestAnimationFrame(step)
+      }
+    }
+    const wake = () => {
+      lastActivity.current = performance.now()
+      if (!frame.current) frame.current = requestAnimationFrame(step)
+    }
+    const events = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'touchstart', 'resize', 'studio-activity']
+    events.forEach((event) => window.addEventListener(event, wake, { passive: true }))
+    wake()
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, wake))
+      cancelAnimationFrame(frame.current)
+      frame.current = 0
+    }
+  }, [invalidate])
+
+  return null
+}
+
+// Keep priority zero. A positive priority disables Fiber’s automatic render.
+function FirstRenderedFrame({ onReady }) {
+  const complete = useRef(false)
+  const frame = useRef(0)
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  useFrame(() => {
+    if (complete.current) return
+    if (!onReady) return
+    complete.current = true
+    frame.current = requestAnimationFrame(() => {
+      onReady()
+      window.dispatchEvent(new Event('studio-activity'))
+    })
+  })
+
+  return null
+}
 
 // Fiber deliberately loses the old context after the Canvas unmounts.
 // Detach first so a retired renderer cannot disable its replacement.
@@ -19,12 +71,18 @@ function ContextGuard({ setFailed }) {
   return null
 }
 
-export default function StudioCanvas({ lampOn, setLampOn, disable3D, quality = 'MEDIUM', onCameraView, onFail }) {
+export default function StudioCanvas({ lampOn, setLampOn, disable3D, quality = 'MEDIUM', onCameraView, onFail, onReady }) {
   const [failed, setFailed] = useState(false)
-  const [mobile, setMobile] = useState(() => window.innerWidth <= 768 || window.innerHeight < 460)
+  const [mobile, setMobile] = useState(() => {
+    const root = document.documentElement
+    return root.clientWidth <= 768 || root.clientHeight < 460
+  })
 
   useEffect(() => {
-    const resize = () => setMobile(window.innerWidth <= 768 || window.innerHeight < 460)
+    const resize = () => {
+      const root = document.documentElement
+      setMobile(root.clientWidth <= 768 || root.clientHeight < 460)
+    }
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
@@ -46,6 +104,7 @@ export default function StudioCanvas({ lampOn, setLampOn, disable3D, quality = '
       aria-label="Interactive 3D model of Suhaib's midnight developer studio"
     >
       <Canvas
+        frameloop="demand"
         shadows={shadows}
         dpr={dpr}
         gl={{ antialias: high && !mobile, alpha: false, powerPreference: high ? 'high-performance' : 'default' }}
@@ -57,15 +116,17 @@ export default function StudioCanvas({ lampOn, setLampOn, disable3D, quality = '
         }}
         fallback={<SceneFallback />}
       >
+        <ActivityFrameLoop />
         <ContextGuard setFailed={setFailed} />
         <Suspense fallback={null}>
           <StudioScene
             mobile={mobile}
             lampOn={lampOn}
             setLampOn={setLampOn}
-          quality={quality}
+            quality={quality}
             onCameraView={onCameraView}
           />
+          <FirstRenderedFrame onReady={onReady} />
         </Suspense>
       </Canvas>
     </div>

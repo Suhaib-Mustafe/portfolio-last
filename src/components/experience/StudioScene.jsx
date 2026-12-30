@@ -2,7 +2,7 @@ import { timeline } from '../../utils/hinge'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { digitalActive, digitalPresence, endingStrength, world } from '../../utils/world'
+import { digitalPresence, endingStrength, world } from '../../utils/world'
 import CameraRig from './CameraRig'
 import StudioEnvironment from './StudioEnvironment'
 import Desk from './objects/Desk'
@@ -17,6 +17,7 @@ import Smartphone from './objects/Smartphone'
 import Window from './objects/Window'
 import CitySkyline from './objects/CitySkyline'
 import OfficeChair from './objects/OfficeChair'
+import EducationWall from './EducationWall'
 
 const STUDIO_BG = new THREE.Color('#071923')
 const DIGITAL_BG = new THREE.Color('#03131d')
@@ -26,9 +27,28 @@ export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView, q
   const [DigitalWorld, setDigitalWorld] = useState(null)
   const display = useRef()
   const motion = useRef(timeline.chapter)
-  const studio = useRef()
   const bg = useRef(STUDIO_BG.clone())
   const warm = useRef()
+  const sun = useRef()
+  const shadowState = useRef({ opening: -1, projects: false })
+
+  // Camera movement alone doesn't change this fixed light's depth map.
+  // Run after the laptop's -2 frame callback, before Fiber draws.
+  useFrame(() => {
+    if (!sun.current?.castShadow) return
+    const prev = shadowState.current
+    const projects = world.active === 'projects'
+    if (projects || prev.projects || prev.opening !== motion.current) {
+      sun.current.shadow.needsUpdate = true
+      prev.opening = motion.current
+      prev.projects = projects
+    }
+  })
+  useEffect(() => {
+    shadowState.current.opening = -1
+    if (sun.current) sun.current.shadow.needsUpdate = true
+  }, [mobile, quality])
+
   const ending = useRef(0)
   const navy = useMemo(() => new THREE.MeshStandardMaterial({ color: '#102833', roughness: .46, metalness: .12 }), [])
 
@@ -66,10 +86,8 @@ export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView, q
   }, [])
 
   useFrame(({ scene }, delta) => {
-    // One persistent WebGL scene: studio and digital sets trade places behind
-    // the portal veil; nothing is destroyed or recreated during the journey.
+    // The room stays present while chapter projections and lighting evolve.
     const presence = world.reduced ? 0 : digitalPresence()
-    if (studio.current) studio.current.visible = !digitalActive()
     const warmTarget = endingStrength()
     ending.current = world.reduced ? warmTarget : THREE.MathUtils.damp(ending.current, warmTarget, 3, delta)
     if (warm.current) warm.current.intensity = 1.5 + ending.current * 13
@@ -86,11 +104,11 @@ export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView, q
   return (
     <>
       <fog attach="fog" args={['#071923', 18, 46]} />
-      <group ref={studio} name="StudioSet">
+      <group name="StudioSet">
         <color attach="background" args={['#071923']} />
         <ambientLight intensity={1.18} color="#bddae0" />
         <hemisphereLight intensity={.92} color="#b5dee4" groundColor="#091016" />
-        <directionalLight position={[-5, 9, 6]} intensity={1.7} color="#91cbd4" castShadow={!mobile} shadow-mapSize={[mobile ? 512 : 1024, mobile ? 512 : 1024]} shadow-bias={-.00008} />
+        <directionalLight ref={sun} shadow-autoUpdate={false} position={[-5, 9, 6]} intensity={1.7} color="#91cbd4" castShadow={!mobile && quality !== 'LOW'} shadow-mapSize={[mobile ? 512 : 1024, mobile ? 512 : 1024]} shadow-bias={-.00008} />
         <DeskLamp lampOn={lampOn} setLampOn={setLampOn} />
         <pointLight position={[4.28, 3.2, -1]} intensity={lampOn ? 19 : 1} distance={8} decay={2} color="#ffd18a" />
         <pointLight position={[1.15, 3.2, .1]} intensity={5} distance={6} decay={2} color="#72e1c1" />
@@ -98,6 +116,7 @@ export default function StudioScene({ mobile, lampOn, setLampOn, onCameraView, q
 
         <Window mobile={mobile} />
         <CitySkyline />
+        <EducationWall />
 
         <Desk />
         <Monitor onCameraView={onCameraView} />

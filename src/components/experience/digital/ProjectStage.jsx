@@ -139,10 +139,7 @@ export default function ProjectStage() {
   })
 
   return (
-    <group ref={root} name="ProjectStage" position={[2.02, 3.16, -2.55]} visible={false}>
-      <pointLight position={[0.9, 0.9, 2.6]} color="#72e1c1" intensity={15} distance={7.5} decay={2} />
-      <pointLight position={[-0.9, 0.2, 1.6]} color="#ffcd75" intensity={6} distance={5.5} decay={2} />
-      <directionalLight position={[2, 4, 5]} intensity={0.7} color="#cfe9ee" />
+    <group ref={root} name="ProjectStage" position={[2.02, 3.46, 1.05]} visible={false}>
 
       <group ref={(node) => { wraps.current[0] = node }}>
         <HabitPhone />

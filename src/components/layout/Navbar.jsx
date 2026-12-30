@@ -13,10 +13,8 @@ export default function Navbar() {
           <a href="#about">About</a>
           <a href="#projects">Projects</a>
           <a href="#contact">Contact</a>
-          {cvConfig.available ? (
+          {cvConfig.available && (
             <a className="cv-button" href={cvConfig.publicPath} download={cvConfig.filename}>Download CV</a>
-          ) : (
-            <span className="cv-button cv-disabled" aria-disabled="true" title="CV not provided yet">Download CV</span>
           )}
         </nav>
         <button className="menu-toggle" type="button" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}>

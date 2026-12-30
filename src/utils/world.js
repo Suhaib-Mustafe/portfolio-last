@@ -213,7 +213,7 @@ export function chapterScrollTop(id, project = null, extraLocal = 0) {
   let fraction = chapter.start + extraLocal * (chapter.end - chapter.start)
   if (id === 'projects' && Number.isInteger(project) && project >= 0) {
     const count = chapter.projectCount || 3
-    fraction = chapter.start + ((project + 0.14) / count) * (chapter.end - chapter.start)
+    fraction = chapter.start + ((project + 0.55) / count) * (chapter.end - chapter.start)
   }
   return Math.max(0, geometry.worldStart + fraction * geometry.travel)
 }
@@ -239,12 +239,12 @@ export function resetExperience({ instant = false } = {}) {
 // Suggested landing local progress for anchors so chapter content is already readable.
 export const ANCHOR_LOCAL = {
   about: 0.08,
-  skills: 0.08,
-  services: 0.08,
-  projects: 0.02,
-  journey: 0.08,
+  skills: 0.22,
+  services: 0.22,
+  projects: 0.19,
+  journey: 0.25,
   credentials: 0.08,
-  contact: 0.1,
+  contact: 0.6,
 }
 
 export function screenDistances(width, height, fov, aspect, result = {}) {

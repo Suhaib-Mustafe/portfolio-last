@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { journey } from '../../../data/journey'
-import { journeyLabelTexture, journeyYearTexture } from './textures'
 import { world, localOf, phase } from '../../../utils/world'
 
 const POINTS = [
@@ -19,7 +18,6 @@ export default function JourneyPath() {
   const head = useRef()
   const pulse = useRef()
   const markers = useRef([])
-  const years = useRef([])
   const cores = useRef([])
   const rings = useRef([])
   const glows = useRef(journey.map(() => 0))
@@ -41,8 +39,6 @@ export default function JourneyPath() {
       curve,
       tube,
       stops,
-      labels: journey.map((item) => journeyLabelTexture(item)),
-      years: journey.map((item) => journeyYearTexture(item.period)),
     }
   }, [])
 
@@ -98,8 +94,6 @@ export default function JourneyPath() {
       if (ring) {
         ring.opacity = 0.32 + glow * 0.58
       }
-      const year = years.current[i]
-      if (year) year.material.opacity = 0.42 + glow * 0.58
     }
   })
 
@@ -156,12 +150,7 @@ export default function JourneyPath() {
                 </mesh>
               )}
             </group>
-            <sprite ref={(node) => { years.current[i] = node }} position={[-0.72, 0.34, 0.02]} scale={[1.72, 1.01, 1]}>
-              <spriteMaterial map={data.years[i]} transparent opacity={0.4} depthWrite={false} toneMapped={false} />
-            </sprite>
-            <sprite position={[0.1, -0.62, 0.04]} scale={[1.78, 0.484, 1]}>
-              <spriteMaterial map={data.labels[i]} transparent opacity={0.96} depthWrite={false} toneMapped={false} />
-            </sprite>
+
           </group>
         )
       })}

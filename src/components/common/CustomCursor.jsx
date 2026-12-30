@@ -7,13 +7,17 @@ export default function CustomCursor() {
   useEffect(() => {
     if (!window.matchMedia('(pointer:fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let x = -100, y = -100, rx = -100, ry = -100, frame
-    const move = (event) => { x = event.clientX; y = event.clientY }
+    const move = (event) => {
+      x = event.clientX
+      y = event.clientY
+      if (!frame) frame = requestAnimationFrame(animate)
+    }
     const animate = () => {
       rx += (x - rx) * .14
       ry += (y - ry) * .14
       if (dot.current) dot.current.style.transform = `translate3d(${x}px,${y}px,0)`
       if (ring.current) ring.current.style.transform = `translate3d(${rx}px,${ry}px,0)`
-      frame = requestAnimationFrame(animate)
+      frame = Math.abs(rx-x) + Math.abs(ry-y) > .2 ? requestAnimationFrame(animate) : 0
     }
     const enter = () => ring.current?.classList.add('cursor-active')
     const leave = () => ring.current?.classList.remove('cursor-active')

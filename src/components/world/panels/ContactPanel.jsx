@@ -16,7 +16,7 @@ export default function ContactPanel({ visible }) {
           <div className="contact-cine-head rv">
             <SectionHeading
               number="08"
-              label="CONTACT"
+              label="HAVE AN IDEA?"
               title="Let's build"
               accent="something together."
               supporting="Have a project in mind, a business challenge to solve, or an opportunity to discuss? I'd love to hear from you."

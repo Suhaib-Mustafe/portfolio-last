@@ -83,7 +83,6 @@ export default function HabitPhone() {
       </mesh>
 
       <pointLight ref={light} position={[1.15, 0.55, 1.5]} color="#72e1c1" intensity={12} distance={5.5} decay={2} />
-      <pointLight position={[-1.3, -0.6, 1.1]} color="#ffcd75" intensity={4.5} distance={4.5} decay={2} />
     </group>
   )
 }
