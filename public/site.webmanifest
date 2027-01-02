@@ -1,0 +1,15 @@
+{
+  "name": "Suhaib.tech — Portfolio",
+  "short_name": "Suhaib.tech",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#03131D",
+  "theme_color": "#082536",
+  "icons": [
+    {
+      "src": "/sm-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

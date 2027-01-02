@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { skillCategories } from '../../../data/skills'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 import { technologyMeta } from '../../../data/technologyMeta'
 import { ui } from '../../../utils/uiState'
 import TechIcon from '../TechIcon'
 
 export default function SkillsPanel({ visible }) {
+  const { skillCategories } = usePublicContent()
   const [active, setActive] = useState(0)
   const tabRefs = useRef([])
   const category = skillCategories[active]

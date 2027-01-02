@@ -15,6 +15,7 @@ export function validateContact(values) {
   const message = values.message.trim()
 
   if (!name) errors.name = 'Please enter your full name.'
+  else if (name.length < 2) errors.name = 'Name must be at least 2 characters.'
   else if (name.length > 100) errors.name = 'Name must be 100 characters or fewer.'
 
   if (!email) errors.email = 'Please enter your email address.'

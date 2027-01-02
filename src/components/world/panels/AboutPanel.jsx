@@ -1,6 +1,7 @@
-import { personal } from '../../../data/personal'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 
 export default function AboutPanel({ visible }) {
+  const { personal } = usePublicContent()
   return (
     <section
       id="about"

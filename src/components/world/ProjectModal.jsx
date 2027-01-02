@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, ExternalLink, GitBranch, X, Check } from 'lucide-react'
-import { projects } from '../../data/projects'
+import { usePublicContent } from '../../hooks/usePublicContent.js'
+import { trackPublicEvent } from '../../services/analyticsService'
 
 export default function ProjectModal({ project, onClose, onNavigate }) {
+  const { projects } = usePublicContent()
+  useEffect(() => {
+    if (project?.id) trackPublicEvent('project_view', { resourceId: project.id, path: '/projects' })
+  }, [project?.id])
   const closeRef = useRef(null)
   const previousFocus = useRef(null)
 

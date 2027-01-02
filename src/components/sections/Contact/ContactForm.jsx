@@ -24,6 +24,10 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="contact-website">Website</label>
+        <input id="contact-website" name="website" value={values.website} onChange={update} tabIndex={-1} autoComplete="off" />
+      </div>
       {Object.keys(errors).length > 0 && (
         <div className="form-error-summary" role="alert">Please correct the highlighted fields.</div>
       )}
@@ -53,12 +57,15 @@ export default function ContactForm() {
         {errors.message && <span className="field-error" id="message-error">{errors.message}</span>}
       </div>
       <div className="form-actions">
-        <button type="submit" className="prepare-button" disabled={status === 'loading'}>
-          {status === 'loading' ? 'Preparing...' : 'Prepare Email'} <Send size={17} />
+        <button type="submit" className="prepare-button" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending...' : 'Send Message'} <Send size={17} />
         </button>
         <button type="button" className="copy-message" onClick={copyMessage}>Copy Message</button>
       </div>
       {feedback && <p className={status === 'error' ? 'form-feedback error' : 'form-feedback'} role="status">{feedback}</p>}
+      {['error', 'network', 'rate-limited', 'validation'].includes(status) && values.name && values.email && values.inquiryType && values.message.length >= 10 && (
+        <a className="form-feedback" href={createEmailDraft({ name: values.name.trim(), email: values.email.trim(), inquiryType: values.inquiryType, message: values.message.trim() })}>Open email draft instead</a>
+      )}
       {copyFeedback && <p className="form-feedback" role="status">{copyFeedback}</p>}
       {values.name && values.email && values.inquiryType && values.message.length >= 10 && (
         <a className="sr-only" href={createEmailDraft({ name: values.name.trim(), email: values.email.trim(), inquiryType: values.inquiryType, message: values.message.trim() })} aria-label="Prepared email draft">Email draft</a>

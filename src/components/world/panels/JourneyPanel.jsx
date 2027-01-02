@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { journey } from '../../../data/journey'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 
 export default function JourneyPanel({ visible }) {
+  const { journey } = usePublicContent()
   const [active, setActive] = useState(0)
   return (
     <section

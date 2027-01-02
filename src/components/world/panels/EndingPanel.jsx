@@ -1,11 +1,12 @@
 import { ArrowUp } from 'lucide-react'
 import Logo from '../../common/Logo'
-import { personal } from '../../../data/personal'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 import { resetExperience } from '../../../utils/world'
 
 const copyrightYear = new Date().getFullYear()
 
 export default function EndingPanel({ visible }) {
+  const { personal } = usePublicContent()
   return (
     <section
       id="ending"

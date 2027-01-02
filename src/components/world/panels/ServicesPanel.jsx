@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { services } from '../../../data/services'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 
 const labels = [
   'Browser interface assembling from frontend, backend and database layers',
@@ -128,6 +128,7 @@ function ServiceVisual({ index }) {
 }
 
 export default function ServicesPanel({ visible }) {
+  const { services } = usePublicContent()
   const [active, setActive] = useState(0)
   return (
     <section

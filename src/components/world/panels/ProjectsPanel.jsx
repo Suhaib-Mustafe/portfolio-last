@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Play, Check, RotateCcw, ExternalLink, Info } from 'lucide-react'
-import { projects } from '../../../data/projects'
+import { usePublicContent } from '../../../hooks/usePublicContent.js'
 import { scrollToChapter } from '../../../utils/world'
 import {
   ui, HABITS, PRINT_TIMING, WORKFLOW_TIMING, startPrintDemo, startWorkflowDemo, toggleHabit, resetHabits,
@@ -233,6 +233,7 @@ function WorkflowDemo() {
 }
 
 export default function ProjectsPanel({ visible, projectIndex, staticMode }) {
+  const { projects } = usePublicContent()
   // In scroll-driven mode the visible project is derived from scroll position.
   // In static mode (fallback / reduced motion) scrolling doesn't drive chapters,
   // so Prev/Next keeps its own local index.

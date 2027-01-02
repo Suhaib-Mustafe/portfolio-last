@@ -1,4 +1,4 @@
-import { certifications } from '../../data/journey'
+import { usePublicContent } from '../../hooks/usePublicContent.js'
 import AboutPanel from './panels/AboutPanel'
 import SkillsPanel from './panels/SkillsPanel'
 import ServicesPanel from './panels/ServicesPanel'
@@ -9,6 +9,7 @@ import ContactPanel from './panels/ContactPanel'
 import EndingPanel from './panels/EndingPanel'
 
 export default function WorldExperience() {
+  const { certificates } = usePublicContent()
   return (
     <div className="world-track is-static" data-mode="static">
       <div className="world-stage is-static" data-mode="static">
@@ -17,7 +18,7 @@ export default function WorldExperience() {
         <ServicesPanel visible />
         <ProjectsPanel visible projectIndex={0} staticMode />
         <JourneyPanel visible />
-        {certifications.length > 0 && <CredentialsPanel visible items={certifications} />}
+        {certificates.length > 0 && <CredentialsPanel visible items={certificates} />}
         <ContactPanel visible />
         <EndingPanel visible />
       </div>

@@ -1,10 +1,11 @@
 import { ArrowUp } from 'lucide-react'
 import Logo from '../common/Logo'
-import { personal } from '../../data/personal'
+import { usePublicContent } from '../../hooks/usePublicContent.js'
 
 const copyrightYear = new Date().getFullYear()
 
 export default function Footer() {
+  const { personal } = usePublicContent()
   const backToTop = () => {
     window.location.hash = 'top'
     window.dispatchEvent(new CustomEvent('studio-camera', { detail: 'STUDIO_HOME' }))
